@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: .
+    command: sh start.sh
+    expose:
+      - "8000"
+    volumes:
+      - .:/app
+      - back_static:/app/back_static
+      - back_media:/app/back_media
+    env_file:
+      - .env
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - back_static:/app/back_static:ro
+      - back_media:/app/back_media:ro
+    depends_on:
+      - backend
+
+volumes:
+  back_static:
+  back_media:
